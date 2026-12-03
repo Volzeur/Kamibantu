@@ -17,25 +17,26 @@ use App\Http\Controllers\Admin\ReportManagementController;
 use App\Http\Controllers\Admin\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
-    Route::get('/media/{path}', function (string $path) {
-        $filePath = storage_path('app/public/' . $path);
-        if (!file_exists($filePath)) abort(404);
-        return response()->file($filePath);
-    })->where('path', '.*');
+// ─── Public ──────────────────────────────────────────
+Route::get('/', [FeedController::class, 'index'])->name('feed');
 
-    // ─── Public ──────────────────────────────────────────
-    Route::get('/', [FeedController::class, 'index'])->name('feed');
+// Serve storage/media files directly (Wasmer has no symlinks)
+Route::get('/media/{path}', function (string $path) {
+    $filePath = storage_path('app/public/' . $path);
+    if (!file_exists($filePath)) abort(404);
+    return response()->file($filePath);
+})->where('path', '.*');
 
-    // ─── Guest Only ──────────────────────────────────────
-    Route::middleware('guest')->group(function () {
+// ─── Guest Only ──────────────────────────────────────
+Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'showForm'])->name('register');
     Route::post('/register', [RegisterController::class, 'register']);
     Route::get('/login', [LoginController::class, 'showForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
 });
 
-    // ─── Authenticated ───────────────────────────────────
-    Route::middleware('auth')->group(function () {
+// ─── Authenticated ───────────────────────────────────
+Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     // Loan Posts CRUD
@@ -70,10 +71,13 @@ use Illuminate\Support\Facades\Route;
     // Transactions
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
+    Route::post('/posts/{post}/fund', [TransactionController::class, 'fund'])->name('transactions.fund');
+    Route::post('/transactions/{transaction}/accept', [TransactionController::class, 'accept'])->name('transactions.accept');
+    Route::post('/transactions/{transaction}/reject', [TransactionController::class, 'reject'])->name('transactions.reject');
 });
 
-    // ─── Admin ───────────────────────────────────────────
-    Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+// ─── Admin ───────────────────────────────────────────
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/posts', [PostManagementController::class, 'index'])->name('posts');

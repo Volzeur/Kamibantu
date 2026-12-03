@@ -14,26 +14,31 @@
                     <img src="{{ $post->user->avatar_url }}" alt="" class="h-12 w-12 rounded-full object-cover ring-1 ring-border">
                     <div>
                         <p class="font-semibold">{{ $post->user->name }}</p>
-                        <p class="text-xs text-muted-foreground">{{ $post->created_at->format('F j, Y \a\t H:i') }}</p>
+                        <p class="text-xs text-muted-foreground">
+                            @if($post->updated_at->gt($post->created_at->addSecond()))
+                                edited {{ $post->updated_at->diffForHumans() }}
+                            @else
+                                {{ $post->created_at->diffForHumans() }}
+                            @endif
+                        </p>
                     </div>
                 </div>
                 @if($post->status === 'closed')
                     <span class="inline-flex items-center rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">Closed</span>
                 @else
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-xs font-medium text-success">
-                        Open
-                    </span>
-                @endif
-                @if($post->approval_status === 'pending')
-                    <div class="mb-4 rounded-lg border border-warning/20 bg-warning/5 px-4 py-3 text-sm text-warning">
-                        This post is pending admin approval. It won't appear on the public feed until verified.
-                    </div>
-                @elseif($post->approval_status === 'rejected')
-                    <div class="mb-4 rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-                        This post was rejected. Reason: {{ $post->rejection_reason }}
-                    </div>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-xs font-medium text-success">Open</span>
                 @endif
             </div>
+
+            @if($post->approval_status === 'pending')
+                <div class="mt-4 rounded-lg border border-warning/20 bg-warning/5 px-4 py-3 text-sm text-warning">
+                    This post is pending admin approval. It won't appear on the public feed until verified.
+                </div>
+            @elseif($post->approval_status === 'rejected')
+                <div class="mt-4 rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                    This post was rejected. Reason: {{ $post->rejection_reason }}
+                </div>
+            @endif
 
             <h1 class="mt-4 text-2xl font-bold leading-tight">{{ $post->title }}</h1>
         </div>
@@ -60,7 +65,7 @@
             </div>
         </div>
 
-        {{-- Description (rendered HTML from Trix) --}}
+        {{-- Description --}}
         <div class="p-6 prose prose-sm prose-zinc max-w-none">
             {!! $post->description !!}
         </div>
@@ -68,7 +73,28 @@
         {{-- Actions --}}
         <div class="border-t border-border px-6 py-4 flex flex-wrap items-center gap-3">
             @auth
-                @if(auth()->id() !== $post->user_id)
+                @if(auth()->id() !== $post->user_id && $post->isOpen() && $post->approval_status === 'approved')
+                    @php
+                        $pendingTx = \App\Models\Transaction::where('loan_post_id', $post->id)->where('status', 'pending')->first();
+                    @endphp
+
+                    @if($pendingTx)
+                        <div class="inline-flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/5 px-5 py-2.5 text-sm font-medium text-warning">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            Funding pending approval from borrower
+                        </div>
+                    @else
+                        <form method="POST" action="{{ route('transactions.fund', $post) }}"
+                              onsubmit="return confirm('Send a funding request to {{ $post->user->name }} for {{ $post->formatted_amount }}?')">
+                            @csrf
+                            <button type="submit"
+                                    class="inline-flex items-center gap-2 rounded-lg bg-success px-5 py-2.5 text-sm font-medium text-white hover:bg-success/90 transition-colors">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                Fund This Loan — {{ $post->formatted_amount }}
+                            </button>
+                        </form>
+                    @endif
+
                     <form method="POST" action="{{ route('chat.start', $post) }}">
                         @csrf
                         <button type="submit"
@@ -77,10 +103,10 @@
                             Chat with Borrower
                         </button>
                     </form>
+                @elseif(auth()->id() !== $post->user_id && !$post->isOpen())
+                    <p class="text-sm text-muted-foreground">This loan has been funded and closed.</p>
                 @endif
-            @endauth
 
-            @auth
                 @if(auth()->id() === $post->user_id)
                     @if($post->isOpen())
                         <form method="POST" action="{{ route('posts.close', $post) }}"
@@ -92,9 +118,7 @@
                             </button>
                         </form>
                     @endif
-                    <a href="{{ route('posts.edit', $post) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors">
-                        Edit
-                    </a>
+                    <a href="{{ route('posts.edit', $post) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors">Edit</a>
                     <a href="{{ route('posts.pdf', $post) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
                         Download PDF
@@ -102,9 +126,7 @@
                     <form method="POST" action="{{ route('posts.destroy', $post) }}"
                           onsubmit="return confirm('Delete this post permanently?')">
                         @csrf @method('DELETE')
-                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/5 transition-colors">
-                            Delete
-                        </button>
+                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/5 transition-colors">Delete</button>
                     </form>
                 @endif
             @endauth
