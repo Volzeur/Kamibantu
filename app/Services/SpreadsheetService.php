@@ -15,7 +15,8 @@ class SpreadsheetService
 {
     public function generateCirculationReport(?string $from = null, ?string $to = null): Response
     {
-        $query = LoanPost::with('user')->latest();
+        $query = LoanPost::with('user')->latest()
+            ->where('approval_status', '!=', 'rejected');
 
         if ($from) {
             $query->whereDate('created_at', '>=', $from);

@@ -99,7 +99,7 @@
 
                 @if($tx->status === 'pending')
                     <div class="mt-3 pt-3 border-t border-border">
-                        <p class="text-xs text-muted-foreground">⏳ Waiting for {{ $tx->borrower->name }} to approve your funding request.</p>
+                        <p class="text-xs text-muted-foreground">Waiting for {{ $tx->borrower->name }} to approve your funding request.</p>
                     </div>
                 @elseif($tx->status === 'funded')
                     <div class="mt-3 pt-3 border-t border-border">

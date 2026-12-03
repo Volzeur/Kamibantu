@@ -14,7 +14,8 @@ class ReportController extends Controller
         $from = $request->get('from');
         $to = $request->get('to');
 
-        $query = LoanPost::with('user')->latest();
+        $query = LoanPost::with('user')->latest()
+            ->where('approval_status', '!=', 'rejected');
 
         if ($from) {
             $query->whereDate('created_at', '>=', $from);
@@ -39,9 +40,6 @@ class ReportController extends Controller
                 'repayment' => $post->formatted_repayment,
             ];
         });
-
-        // Summary uses the same filtered query
-        $filteredIds = $posts->pluck('id');
 
         $summary = [
             'total_circulated' => $posts->sum('amount_needed'),
