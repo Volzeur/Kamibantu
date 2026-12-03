@@ -21,7 +21,7 @@ class StoreLoanPostRequest extends FormRequest
             'collateral_description' => ['required', 'string', 'max:500'],
             'repayment_period' => ['required', 'integer', 'min:1', 'max:365'],
             'repayment_unit' => ['required', 'in:days,weeks,months,years'],
-            'ktp_photo' => ['required', 'image', 'max:4096'],
+            'ktp_photo' => ['required', 'url', 'max:500'],
         ];
     }
 

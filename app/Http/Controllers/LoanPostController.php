@@ -21,10 +21,6 @@ class LoanPostController extends Controller
         $data['user_id'] = $request->user()->id;
         $data['approval_status'] = 'pending';
 
-        if ($request->hasFile('ktp_photo')) {
-            $data['ktp_photo'] = $request->file('ktp_photo')->store('ktp-photos', 'public');
-        }
-
         $post = LoanPost::create($data);
 
         return redirect()->route('posts.show', $post)

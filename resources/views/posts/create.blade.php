@@ -65,10 +65,12 @@
             </div>
 
             <div>
-                <label for="ktp_photo" class="block text-sm font-medium mb-1.5">KTP (ID Card) Photo</label>
-                <input type="file" name="ktp_photo" id="ktp_photo" accept="image/*" required
-                    class="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-lg file:border-0 file:bg-muted file:px-4 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted/80">
-                <p class="mt-1 text-xs text-muted-foreground">Required for verification. Your KTP is only visible to admins.</p>
+                <label for="ktp_photo" class="block text-sm font-medium mb-1.5">KTP (ID Card) Google Drive Link</label>
+                <input type="url" name="ktp_photo" id="ktp_photo" required
+                       value="{{ old('ktp_photo') }}"
+                       placeholder="https://drive.google.com/file/d/..."
+                       class="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+                <p class="mt-1 text-xs text-muted-foreground">Keep it private, but you have to accept our request to view the file.</p>
                 @error('ktp_photo')
                     <p class="mt-1 text-xs text-destructive">{{ $message }}</p>
                 @enderror

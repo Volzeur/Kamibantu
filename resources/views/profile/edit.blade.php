@@ -8,14 +8,6 @@
             {{-- Current avatar --}}
             <div class="flex items-center gap-4">
                 <img src="{{ $user->avatar_url }}" alt="" class="h-16 w-16 rounded-full object-cover ring-2 ring-border">
-                <div>
-                    <label for="avatar" class="block text-sm font-medium mb-1">Change Avatar</label>
-                    <input type="file" name="avatar" id="avatar" accept="image/*"
-                           class="text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border file:border-border file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted/80">
-                    @error('avatar')
-                        <p class="mt-1 text-xs text-destructive">{{ $message }}</p>
-                    @enderror
-                </div>
             </div>
 
             <div>
