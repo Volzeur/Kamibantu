@@ -24,19 +24,22 @@
         <div id="messages-container" class="flex-1 overflow-y-auto py-4 space-y-3">
             @foreach($conversation->messages as $message)
                 <div class="flex {{ $message->sender_id === auth()->id() ? 'justify-end' : 'justify-start' }}">
+                    <div class="max-w-[75%] {{ $message->sender_id === auth()->id() ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground' }} rounded-2xl px-4 py-2.5">
+                        @if($message->attachment)
+                            <img src="{{ asset('media/' . $message->attachment) }}" alt="" class="rounded-lg mb-2 max-w-full">
+                        @endif
+                        <p class="text-sm whitespace-pre-wrap">{{ $message->body }}</p>
+                        <p class="text-[10px] mt-1 {{ $message->sender_id === auth()->id() ? 'text-primary-foreground/60' : 'text-muted-foreground' }}">{{ $message->created_at->format('H:i') }}</p>
+                    </div>
                 </div>
             @endforeach
         </div>
 
         {{-- Input --}}
         @if(!auth()->user()->isAdmin())
-            <form method="POST" action="{{ route('chat.send', $conversation) }}" enctype="multipart/form-data" class="pt-3 border-t border-border">
+            <form method="POST" action="{{ route('chat.send', $conversation) }}" class="pt-3 border-t border-border">
                 @csrf
                 <div class="flex items-end gap-2">
-                    <label class="cursor-pointer rounded-lg p-2 text-muted-foreground hover:bg-muted transition-colors">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" /></svg>
-                        <input type="file" name="attachment" accept="image/*" class="hidden">
-                    </label>
                     <textarea name="body" rows="1" required placeholder="Type a message..."
                               class="flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"></textarea>
                     <button type="submit" class="rounded-lg bg-primary p-2.5 text-primary-foreground hover:bg-primary/90 transition-colors">
