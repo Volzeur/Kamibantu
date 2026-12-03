@@ -24,6 +24,15 @@
                         Open
                     </span>
                 @endif
+                @if($post->approval_status === 'pending')
+                    <div class="mb-4 rounded-lg border border-warning/20 bg-warning/5 px-4 py-3 text-sm text-warning">
+                        This post is pending admin approval. It won't appear on the public feed until verified.
+                    </div>
+                @elseif($post->approval_status === 'rejected')
+                    <div class="mb-4 rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                        This post was rejected. Reason: {{ $post->rejection_reason }}
+                    </div>
+                @endif
             </div>
 
             <h1 class="mt-4 text-2xl font-bold leading-tight">{{ $post->title }}</h1>

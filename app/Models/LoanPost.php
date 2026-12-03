@@ -43,6 +43,7 @@ class LoanPost extends Model
     {
         return $query->where('approval_status', 'approved');
     }
+
     public function scopePendingApproval($query)
     {
         return $query->where('approval_status', 'pending');
