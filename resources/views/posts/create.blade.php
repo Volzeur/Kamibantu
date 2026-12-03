@@ -10,7 +10,7 @@
         <h1 class="text-xl font-semibold mb-1">Create Loan Request</h1>
         <p class="text-sm text-muted-foreground mb-6">Describe what you need and what you can offer.</p>
 
-        <form method="POST" action="{{ route('posts.store') }}" class="space-y-5">
+        <form method="POST" action="{{ route('posts.store') }}" enctype="multipart/form-data" class="space-y-5">
             @csrf
 
             <div>
@@ -60,6 +60,16 @@
                        placeholder="e.g. BPKB Motor Honda Beat 2022, Gold 10g, etc."
                        class="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
                 @error('collateral_description')
+                    <p class="mt-1 text-xs text-destructive">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="ktp_photo" class="block text-sm font-medium mb-1.5">KTP (ID Card) Photo</label>
+                <input type="file" name="ktp_photo" id="ktp_photo" accept="image/*" required
+                    class="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-lg file:border-0 file:bg-muted file:px-4 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted/80">
+                <p class="mt-1 text-xs text-muted-foreground">Required for verification. Your KTP is only visible to admins.</p>
+                @error('ktp_photo')
                     <p class="mt-1 text-xs text-destructive">{{ $message }}</p>
                 @enderror
             </div>

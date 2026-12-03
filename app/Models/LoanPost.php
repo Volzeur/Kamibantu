@@ -20,6 +20,11 @@ class LoanPost extends Model
         'repayment_unit',
         'status',
         'closed_at',
+        'ktp_photo',
+        'approval_status',
+        'rejection_reason',
+        'reviewed_at',
+        'reviewed_by',
     ];
 
     protected function casts(): array
@@ -28,7 +33,37 @@ class LoanPost extends Model
             'amount_needed' => 'decimal:2',
             'interest_rate' => 'decimal:2',
             'closed_at' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
+    }
+
+    public function scopeApproved($query)
+    {
+        return $query->where('approval_status', 'approved');
+    }
+    public function scopePendingApproval($query)
+    {
+        return $query->where('approval_status', 'pending');
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class);
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    public function getKtpPhotoUrlAttribute(): ?string
+    {
+        return $this->ktp_photo ? asset('storage/' . $this->ktp_photo) : null;
     }
 
     public function user()
