@@ -17,10 +17,18 @@ class LoanPostController extends Controller
 
     public function store(StoreLoanPostRequest $request)
     {
-        $post = $request->user()->loanPosts()->create($request->validated());
+        $data = $request->validated();
+        $data['user_id'] = $request->user()->id;
+        $data['approval_status'] = 'pending';
+
+        if ($request->hasFile('ktp_photo')) {
+            $data['ktp_photo'] = $request->file('ktp_photo')->store('ktp-photos', 'public');
+        }
+
+        $post = LoanPost::create($data);
 
         return redirect()->route('posts.show', $post)
-            ->with('success', 'Loan request posted successfully!');
+            ->with('success', 'Loan request submitted! It will appear on the feed once approved by our team.');
     }
 
     public function show(LoanPost $post)
