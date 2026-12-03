@@ -17,19 +17,29 @@ use App\Http\Controllers\Admin\ReportManagementController;
 use App\Http\Controllers\Admin\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
-// ─── Public ──────────────────────────────────────────
-Route::get('/', [FeedController::class, 'index'])->name('feed');
+    Route::get('/storage/{path}', function (string $path) {
+        $filePath = storage_path('app/public/' . $path);
 
-// ─── Guest Only ──────────────────────────────────────
-Route::middleware('guest')->group(function () {
+        if (!file_exists($filePath)) {
+            abort(404);
+        }
+
+        return response()->file($filePath);
+    })->where('path', '.*')->name('storage.serve');
+
+    // ─── Public ──────────────────────────────────────────
+    Route::get('/', [FeedController::class, 'index'])->name('feed');
+
+    // ─── Guest Only ──────────────────────────────────────
+    Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'showForm'])->name('register');
     Route::post('/register', [RegisterController::class, 'register']);
     Route::get('/login', [LoginController::class, 'showForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
 });
 
-// ─── Authenticated ───────────────────────────────────
-Route::middleware('auth')->group(function () {
+    // ─── Authenticated ───────────────────────────────────
+    Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     // Loan Posts CRUD
@@ -66,8 +76,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
 });
 
-// ─── Admin ───────────────────────────────────────────
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    // ─── Admin ───────────────────────────────────────────
+    Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/posts', [PostManagementController::class, 'index'])->name('posts');
