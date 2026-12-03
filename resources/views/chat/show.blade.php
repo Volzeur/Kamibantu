@@ -24,13 +24,6 @@
         <div id="messages-container" class="flex-1 overflow-y-auto py-4 space-y-3">
             @foreach($conversation->messages as $message)
                 <div class="flex {{ $message->sender_id === auth()->id() ? 'justify-end' : 'justify-start' }}">
-                    <div class="max-w-[75%] {{ $message->sender_id === auth()->id() ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground' }} rounded-2xl px-4 py-2.5">
-                        @if($message->attachment)
-                            <img src="{{ asset('media/' . $message->attachment) }}" alt="" class="rounded-lg mb-2 max-w-full">
-                        @endif
-                        <p class="text-sm whitespace-pre-wrap">{{ $message->body }}</p>
-                        <p class="text-[10px] mt-1 {{ $message->sender_id === auth()->id() ? 'text-primary-foreground/60' : 'text-muted-foreground' }}">{{ $message->created_at->format('H:i') }}</p>
-                    </div>
                 </div>
             @endforeach
         </div>
