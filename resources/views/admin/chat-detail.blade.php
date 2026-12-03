@@ -20,7 +20,7 @@
                     <p class="text-[10px] text-muted-foreground mb-0.5 {{ $msg->sender_id === $conversation->borrower_id ? '' : 'text-right' }}">{{ $msg->sender->name }} · {{ $msg->created_at->format('M j, H:i') }}</p>
                     <div class="{{ $msg->sender_id === $conversation->borrower_id ? 'bg-muted' : 'bg-primary text-primary-foreground' }} rounded-2xl px-4 py-2.5">
                         @if($msg->attachment)
-                            <img src="{{ asset('storage/' . $msg->attachment) }}" class="rounded-lg mb-2 max-w-full">
+                            <img src="{{ asset('media/' . $msg->attachment) }}" class="rounded-lg mb-2 max-w-full">
                         @endif
                         <p class="text-sm whitespace-pre-wrap">{{ $msg->body }}</p>
                     </div>

@@ -66,7 +66,7 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar) {
-            return asset('storage/' . $this->avatar);
+            return url('media/' . $this->avatar);
         }
         $initials = collect(explode(' ', $this->name))
             ->map(fn($word) => strtoupper(mb_substr($word, 0, 1)))

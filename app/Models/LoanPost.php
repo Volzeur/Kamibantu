@@ -66,7 +66,7 @@ class LoanPost extends Model
 
     public function getKtpPhotoUrlAttribute(): ?string
     {
-        return $this->ktp_photo ? asset('storage/' . $this->ktp_photo) : null;
+        return $this->ktp_photo ? url('media/' . $this->ktp_photo) : null;
     }
 
     public function user()

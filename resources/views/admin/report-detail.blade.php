@@ -21,7 +21,7 @@
             @if($report->evidence)
                 <div class="mt-4">
                     <p class="text-xs text-muted-foreground uppercase tracking-wider mb-2">Evidence</p>
-                    <img src="{{ asset('storage/' . $report->evidence) }}" class="rounded-lg max-w-full border border-border">
+                    <img src="{{ asset('media/' . $report->evidence) }}" class="rounded-lg max-w-full border border-border">
                 </div>
             @endif
             @if($report->conversation)

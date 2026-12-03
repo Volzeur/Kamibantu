@@ -17,15 +17,11 @@ use App\Http\Controllers\Admin\ReportManagementController;
 use App\Http\Controllers\Admin\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
-    Route::get('/storage/{path}', function (string $path) {
+    Route::get('/media/{path}', function (string $path) {
         $filePath = storage_path('app/public/' . $path);
-
-        if (!file_exists($filePath)) {
-            abort(404);
-        }
-
+        if (!file_exists($filePath)) abort(404);
         return response()->file($filePath);
-    })->where('path', '.*')->name('storage.serve');
+    })->where('path', '.*');
 
     // ─── Public ──────────────────────────────────────────
     Route::get('/', [FeedController::class, 'index'])->name('feed');
